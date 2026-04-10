@@ -105,6 +105,8 @@ c2_status_t MfxC2ComponentStore::createComponent(C2String name, std::shared_ptr<
                         void* dso_handle = dso.release(); // release handle to be captured into lambda deleter
                         auto component_deleter = [dso_handle] (MfxC2Component* p) { delete p; dlclose(dso_handle); };
                         *component = std::shared_ptr<MfxC2Component>(mfx_component, component_deleter);
+                    } else {
+                        delete mfx_component;
                     }
                 }
                 else {
