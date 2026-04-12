@@ -100,13 +100,12 @@ c2_status_t MfxC2ComponentStore::createComponent(C2String name, std::shared_ptr<
                         reflector = m_reflector; // safe copy
                     }
 
-                    MfxC2Component* mfx_component = (*create_func)(name.c_str(), it->second.config_, std::move(reflector), &result);
+                    std::unique_ptr<MfxC2Component> mfx_component(
+                        (*create_func)(name.c_str(), it->second.config_, std::move(reflector), &result));
                     if(result == C2_OK) {
                         void* dso_handle = dso.release(); // release handle to be captured into lambda deleter
                         auto component_deleter = [dso_handle] (MfxC2Component* p) { delete p; dlclose(dso_handle); };
-                        *component = std::shared_ptr<MfxC2Component>(mfx_component, component_deleter);
-                    } else {
-                        delete mfx_component;
+                        *component = std::shared_ptr<MfxC2Component>(mfx_component.release(), component_deleter);
                     }
                 }
                 else {
