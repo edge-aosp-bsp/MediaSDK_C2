@@ -161,17 +161,22 @@ void runHidlService() {
 }
 
 int main(int /* argc */, char** /* argv */) {
-    const bool aidlEnabled = ::aidl::android::hardware::media::c2::utils::IsSelected();
-    LOG(DEBUG) << "android.hardware.media.c2" << (aidlEnabled ? "-V1" : "@1.0")
-               << "-service starting...";
+    try {
+        const bool aidlEnabled = ::aidl::android::hardware::media::c2::utils::IsSelected();
+        LOG(DEBUG) << "android.hardware.media.c2" << (aidlEnabled ? "-V1" : "@1.0")
+                   << "-service starting...";
 
-    // Set up minijail to limit system calls.
-    signal(SIGPIPE, SIG_IGN);
-    android::SetUpMinijail(kBaseSeccompPolicyPath, kExtSeccompPolicyPath);
-    if (aidlEnabled) {
-        runAidlService();
-    } else {
-        runHidlService();
+        // Set up minijail to limit system calls.
+        signal(SIGPIPE, SIG_IGN);
+        android::SetUpMinijail(kBaseSeccompPolicyPath, kExtSeccompPolicyPath);
+        if (aidlEnabled) {
+            runAidlService();
+        } else {
+            runHidlService();
+        }
+        return 0;
+    } catch (...) {
+        LOG(ERROR) << "Uncaught exception in Codec2 service main.";
+        return EXIT_FAILURE;
     }
-    return 0;
 }

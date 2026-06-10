@@ -49,7 +49,11 @@ MfxC2SecureDecoderComponent::~MfxC2SecureDecoderComponent()
 {
     MFX_DEBUG_TRACE_FUNC;
 
-    MfxC2DecoderComponent::Release();
+    try {
+        MfxC2DecoderComponent::Release();
+    } catch (...) {
+        MFX_DEBUG_TRACE_MSG("Exception suppressed in ~MfxC2SecureDecoderComponent");
+    }
 }
 
 void MfxC2SecureDecoderComponent::RegisterClass(MfxC2ComponentsRegistry& registry)

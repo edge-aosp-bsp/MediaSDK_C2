@@ -538,7 +538,11 @@ MfxC2EncoderComponent::~MfxC2EncoderComponent()
 {
     MFX_DEBUG_TRACE_FUNC;
 
-    Release();
+    try {
+        Release();
+    } catch (...) {
+        MFX_DEBUG_TRACE_MSG("Exception suppressed in ~MfxC2EncoderComponent");
+    }
 }
 
 void MfxC2EncoderComponent::RegisterClass(MfxC2ComponentsRegistry& registry)
