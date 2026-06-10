@@ -690,7 +690,11 @@ MfxC2DecoderComponent::~MfxC2DecoderComponent()
 {
     MFX_DEBUG_TRACE_FUNC;
 
-    Release();
+    try {
+        Release();
+    } catch (...) {
+        MFX_DEBUG_TRACE_MSG("Exception suppressed in ~MfxC2DecoderComponent");
+    }
 }
 
 void MfxC2DecoderComponent::RegisterClass(MfxC2ComponentsRegistry& registry)

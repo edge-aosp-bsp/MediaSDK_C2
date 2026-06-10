@@ -242,6 +242,12 @@ c2_status_t MfxMapper5Module::GetBackingStore(const buffer_handle_t handle, uint
         return C2_CORRUPTED;
     }
 
+    if (nullptr == m_mapper) {
+        ALOGE("Mapper not initialized");
+        (void)FreeBuffer(importedHandle);
+        return C2_CORRUPTED;
+    }
+
     auto bufferId =
         getStandardMetadata<StandardMetadataType::BUFFER_ID>(m_mapper, importedHandle);
     if (!bufferId.has_value()) {
