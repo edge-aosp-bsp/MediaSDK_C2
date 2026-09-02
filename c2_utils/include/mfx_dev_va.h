@@ -26,8 +26,6 @@
 #include "mfx_va_allocator.h"
 #include "mfx_va_frame_pool_allocator.h"
 
-#define MFX_VA_ANDROID_DISPLAY_ID 0x18c34078
-
 class MfxDevVa : public MfxDev
 {
 public:
@@ -50,12 +48,9 @@ private:
 #endif
 
 protected:
-    typedef unsigned int MfxVaAndroidDisplayId;
-
-protected:
     Usage m_usage {};
     bool m_bVaInitialized { false };
-    MfxVaAndroidDisplayId m_displayId = MFX_VA_ANDROID_DISPLAY_ID;
+    int m_fd { -1 };
     VADisplay m_vaDisplay { nullptr };
     std::shared_ptr<MfxVaFrameAllocator> m_vaAllocator;
     std::shared_ptr<MfxVaFramePoolAllocator> m_vaPoolAllocator;

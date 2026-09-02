@@ -44,7 +44,6 @@ cc_library_shared {
     shared_libs: [
         "libvpl",
         "libva",
-        "libva-android",
         "liblog",
         "libexpat",
         "libhardware",
