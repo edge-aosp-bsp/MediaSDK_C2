@@ -24,13 +24,42 @@
 #include "mfx_debug.h"
 #include "mfx_msdk_debug.h"
 
-#include <va/va_android.h>
+#include <va/va_drm.h>
 #include <va/va_backend.h>
 
+#include <fcntl.h>
 #include <sys/ioctl.h>
+#include <unistd.h>
+#include <xf86drm.h>
 
 #undef MFX_DEBUG_MODULE_NAME
 #define MFX_DEBUG_MODULE_NAME "mfx_dev_va"
+
+namespace {
+
+constexpr uint32_t INTEL_VENDOR_ID = 0x8086;
+constexpr int MAX_DRM_DEVICES = 64;
+
+int OpenIntelRenderNode()
+{
+    drmDevicePtr devices[MAX_DRM_DEVICES] = {};
+    int count = drmGetDevices(devices, MAX_DRM_DEVICES);
+    int fd = -1;
+
+    for (int i = 0; i < count; ++i) {
+        if ((devices[i]->available_nodes & (1 << DRM_NODE_RENDER)) &&
+            devices[i]->bustype == DRM_BUS_PCI &&
+            devices[i]->deviceinfo.pci->vendor_id == INTEL_VENDOR_ID) {
+            fd = open(devices[i]->nodes[DRM_NODE_RENDER], O_RDWR);
+            if (fd >= 0) break;
+        }
+    }
+
+    if (count > 0) drmFreeDevices(devices, count);
+    return fd;
+}
+
+} // namespace
 
 MfxDevVa::MfxDevVa(Usage usage):
     m_usage(usage)
@@ -51,7 +80,13 @@ mfxStatus MfxDevVa::Init()
 
     if (!m_bVaInitialized) {
 
-        m_vaDisplay = vaGetDisplay(&m_displayId);
+        m_fd = OpenIntelRenderNode();
+        if (m_fd < 0) {
+            MFX_LOG_ERROR("Failed to open Intel render node");
+            return MFX_ERR_DEVICE_FAILED;
+        }
+
+        m_vaDisplay = vaGetDisplayDRM(m_fd);
 
         MFX_DEBUG_TRACE_STREAM(NAMED(m_vaDisplay));
 
@@ -117,6 +152,11 @@ mfxStatus MfxDevVa::Close()
         MFX_DEBUG_TRACE_STREAM(NAMED(m_vaDisplay));
         vaTerminate(m_vaDisplay);
         m_bVaInitialized = false;
+    }
+
+    if (m_fd >= 0) {
+        close(m_fd);
+        m_fd = -1;
     }
 
     return res;
